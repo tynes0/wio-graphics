@@ -5,10 +5,10 @@ template = "wio-native-app"
 [wio]
 entry = "wio/Module.wio"
 target = "exe"
-sourceRoots = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../WioWindow/wio"]
-usePaths = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../WioWindow/wio"]
-includeDirs = ["../../native/include", "../../adapters/WioWindow/native/include", "../../../WioWindow/native/include"]
-linkDirs = ["../../../WioWindow/native/lib"]
+sourceRoots = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../wio-window/wio"]
+usePaths = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../wio-window/wio"]
+includeDirs = ["../../native/include", "../../adapters/WioWindow/native/include", "../../../wio-window/native/include"]
+linkDirs = ["../../../wio-window/native/lib"]
 linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
 nativeSources = []
 backendArgs = []

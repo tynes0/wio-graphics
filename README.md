@@ -16,7 +16,7 @@ The library has no `Entry()`. The root manifest only includes its own sources an
 
 ## Optional WioWindow adapter
 
-Keep a compatible WioWindow checkout beside WioGraphics. The adapter is in `adapters/WioWindow`; its manifest and the Triangle example explicitly opt into WioWindow source/include/link paths. The main facade does not import it. No automatic filesystem probing.
+Keep a compatible WioWindow checkout at `../wio-window`, beside this `wio-graphics` directory. The adapter is in `adapters/WioWindow`; its manifest and the Triangle example explicitly opt into WioWindow source/include/link paths. The main facade does not import it. No automatic filesystem probing.
 
 ```wio
 use WioWindow;

@@ -20,7 +20,7 @@ clang++ -std=c++20 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -
 /tmp/wgmock-san
 g++ -std=c++20 -Wall -Wextra -Werror -pthread -Inative/include tests/HeadlessOpenGL.cpp -ldl -o /tmp/wg-headless
 LIBGL_ALWAYS_SOFTWARE=1 /tmp/wg-headless
-g++ -std=c++20 -Wall -Wextra -Werror -pthread -Inative/include -Iadapters/WioWindow/native/include -I../WioWindow/native/include -I../WioWindow/tests/mock -fsyntax-only tests/WindowAdapterCompile.cpp
+g++ -std=c++20 -Wall -Wextra -Werror -pthread -Inative/include -Iadapters/WioWindow/native/include -I../wio-window/native/include -I../wio-window/tests/mock -fsyntax-only tests/WindowAdapterCompile.cpp
 ```
 
 EGL test exit 77 means unavailable, not pass. Mock covers malformed registrations, invalid/released tokens, thread affinity, duplicate context attachment, missing procedures, incompatible GL profile/version, shader rollback, draw bounds, stale and cross-device handles, deferred deletion, context destruction and explicit close. EGL uses its real current-context API, not a fake Window module. Wio syntax/binding checks and desktop presentation remain local acceptance steps.
