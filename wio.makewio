@@ -1,0 +1,26 @@
+schemaVersion = 1
+name = "WioGraphics"
+template = "wio-module"
+
+[wio]
+entry = "wio/WioGraphics.wio"
+target = "static"
+sourceRoots = ["wio"]
+usePaths = ["wio"]
+includeDirs = ["native/include"]
+linkDirs = []
+linkLibraries = []
+nativeSources = []
+backendArgs = []
+
+[host]
+enabled = false
+
+[build]
+buildDir = ".wio-build"
+config = "Debug"
+
+[outputs]
+directory = ".wio-build/interop"
+baseName = "WioGraphics"
+wioName = "WioGraphics"

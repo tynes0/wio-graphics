@@ -1,0 +1,26 @@
+schemaVersion = 1
+name = "WioGraphicsTriangle"
+template = "wio-native-app"
+
+[wio]
+entry = "wio/Module.wio"
+target = "exe"
+sourceRoots = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../WioWindow/wio"]
+usePaths = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../WioWindow/wio"]
+includeDirs = ["../../native/include", "../../adapters/WioWindow/native/include", "../../../WioWindow/native/include"]
+linkDirs = ["../../../WioWindow/native/lib"]
+linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+nativeSources = []
+backendArgs = []
+
+[host]
+enabled = false
+
+[build]
+buildDir = ".wio-build"
+config = "Debug"
+
+[outputs]
+directory = ".wio-build/interop"
+baseName = "WioGraphicsTriangle"
+wioName = "WioGraphicsTriangle"

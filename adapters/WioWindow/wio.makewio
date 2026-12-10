@@ -1,0 +1,26 @@
+schemaVersion = 1
+name = "WioGraphicsWindow"
+template = "wio-module"
+
+[wio]
+entry = "wio/WioGraphicsWindow.wio"
+target = "static"
+sourceRoots = ["wio", "../../wio", "../../../WioWindow/wio"]
+usePaths = ["wio", "../../wio", "../../../WioWindow/wio"]
+includeDirs = ["native/include", "../../native/include", "../../../WioWindow/native/include"]
+linkDirs = ["../../../WioWindow/native/lib"]
+linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+nativeSources = []
+backendArgs = []
+
+[host]
+enabled = false
+
+[build]
+buildDir = ".wio-build"
+config = "Debug"
+
+[outputs]
+directory = ".wio-build/interop"
+baseName = "WioGraphicsWindow"
+wioName = "WioGraphicsWindow"

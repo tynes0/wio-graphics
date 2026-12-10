@@ -1,0 +1,94 @@
+use WioWindow;
+use WioGraphics;
+use WioGraphicsWindow;
+use std::console as console;
+use std::result;
+
+fn Render(device: WioGraphics::Device, window: WioWindow::Window, smoke: bool) -> std::UnitResult {
+    let vertex = "#version 330 core\nlayout(location=0) in vec2 position;\nvoid main(){ gl_Position=vec4(position,0.0,1.0); }";
+    let fragment = "#version 330 core\nout vec4 color;\nuniform vec4 tint;\nvoid main(){ color=tint; }";
+    let program = WioGraphics::CreateShaderProgram?(device, vertex, fragment);
+    let mesh = WioGraphics::CreateMeshHex?(device, "9a9919bf000000bf9a99193f000000bf000000006666263f", 8);
+
+    mesh.SetFloatAttribute?(0, 2, 0);
+    program.SetVec4?("tint", 0.25f32, 0.78f32, 1.0f32, 1.0f32);
+    mut background = WioGraphics::Color(0.04f32, 0.06f32, 0.10f32, 1.0f32);
+    let input = window.GetInput();
+
+    while (not window.ShouldClose?()) {
+        WioWindow::PollEvents?();
+
+        let size = window.GetFramebufferSize?();
+        if (size.width > 0 and size.height > 0) {
+            device.SetViewport?(0, 0, size.width, size.height);
+            device.Clear?(ref background);
+            device.Draw?(program, mesh, WioGraphics::PrimitiveTopology::Triangles, 0, 3);
+            window.SwapBuffers?();
+        }
+
+        if (smoke) {
+            break;
+        }
+        if (input.IsKeyPressed?(WioWindow::Key::Escape)) {
+            window.RequestClose?();
+        }
+    }
+
+    mesh.Close?();
+    program.Close?();
+    return std::OkUnit();
+}
+
+fn Run(smoke: bool) -> std::UnitResult {
+    mut config = WioWindow::WindowConfig();
+    config.title = "WioGraphics Triangle";
+    config.clientApi = WioWindow::ClientApi::OpenGL;
+    config.contextMajor = 3;
+    config.contextMinor = 3;
+    config.contextProfile = WioWindow::ContextProfile::Core;
+    config.visible = not smoke;
+
+    let window = WioWindow::CreateWindow?(ref config);
+    window.MakeContextCurrent?();
+    let device = WioGraphicsWindow::Attach?(window);
+
+    let rendered = Render(device, window, smoke);
+
+    // Always close the device before destroying its context, including on error.
+    let closedDevice = device.Close();
+    let closedWindow = window.Close();
+
+    if (rendered.IsError()) return rendered;
+    if (closedDevice.IsError()) return closedDevice;
+
+    return closedWindow;
+}
+
+fn Entry(args: string[]) -> i32 {
+    mut smoke = false;
+    for (arg in args) {
+        if (arg == "--smoke") {
+            smoke = true;
+        }
+    }
+
+    let startup = WioWindow::Initialize();
+    if (startup.IsError()) {
+        console::PrintLine(startup.ErrorValue().message);
+        return 1;
+    }
+
+    let result = Run(smoke);
+    let stopped = WioWindow::Shutdown();
+    if (result.IsError()) {
+        console::PrintLine(result.ErrorValue().message);
+        return 2;
+    }
+    if (stopped.IsError()) {
+        console::PrintLine(stopped.ErrorValue().message);
+        return 3;
+    }
+
+    console::PrintLine("WioGraphics: OK");
+    return 0;
+}

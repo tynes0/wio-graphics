@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(WioGraphics LANGUAGES NONE)
+set(WIO_ROOT "$ENV{WIO_ROOT}" CACHE PATH "Wio toolchain root")
+if(NOT WIO_ROOT)
+    message(FATAL_ERROR "Set WIO_ROOT to the Wio toolchain root.")
+endif()
+include("${WIO_ROOT}/cmake/WioProject.cmake")
+wio_add_project_targets(WioGraphics WIO_ROOT "${WIO_ROOT}")

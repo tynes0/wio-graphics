@@ -1,0 +1,6 @@
+.wio-build/
+build/
+cmake-build*/
+*.exe
+*.dll
+*.a

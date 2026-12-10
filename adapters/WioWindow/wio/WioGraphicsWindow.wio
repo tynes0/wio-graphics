@@ -1,0 +1,22 @@
+use WioGraphics;
+use WioWindow;
+use std::result;
+
+realm WioGraphicsWindow {
+    using cpp::header("WioGraphicsWindowAdapter.h");
+
+    [Native, CppName(WioGraphics::WindowAdapter::Register)]
+    fn Register(id: u64, token: ref u64) -> i32;
+
+    // Caller owns the Window and must keep it alive until Device.Close().
+    fn Attach(window: WioWindow::Window) -> std::Result<WioGraphics::Device> {
+        mut token = 0u64;
+        let code = Register(window.GetId(), ref token);
+
+        if (code != 0) return std::Err<WioGraphics::Device>(WioGraphics::NativeError(code));
+
+        let result = WioGraphics::Attach(token);
+        WioGraphics::ReleaseContext(token);
+        return result;
+    }
+}

@@ -1,0 +1,68 @@
+realm WioGraphics {
+    realm Internal {
+        using cpp::header("WioGraphicsNative.h");
+
+        [Native, CppName(WioGraphics::Native::Attach)]
+        fn Attach(provider: u64, id: ref u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::ReleaseContext)]
+        fn ReleaseContext(token: u64);
+
+        [Native, CppName(WioGraphics::Native::CloseDevice)]
+        fn CloseDevice(id: u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::AbandonDevice)]
+        fn AbandonDevice(id: u64);
+
+        [Native, CppName(WioGraphics::Native::AbandonProgram)]
+        fn AbandonProgram(device: u64, id: u64);
+
+        [Native, CppName(WioGraphics::Native::AbandonMesh)]
+        fn AbandonMesh(device: u64, id: u64);
+
+        [Native, CppName(WioGraphics::Native::CloseProgram)]
+        fn CloseProgram(device: u64, id: u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::CloseMesh)]
+        fn CloseMesh(device: u64, id: u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::GetVersion)]
+        fn GetVersion(id: u64, major: ref i32, minor: ref i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetViewport)]
+        fn SetViewport(id: u64, x: i32, y: i32, width: i32, height: i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::Clear)]
+        fn Clear(id: u64, r: f32, g: f32, b: f32, a: f32, flags: i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetBlend)]
+        fn SetBlend(id: u64, enabled: bool) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetDepthTest)]
+        fn SetDepthTest(id: u64, enabled: bool) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetScissor)]
+        fn SetScissor(id: u64, enabled: bool, x: i32, y: i32, width: i32, height: i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::CreateProgram)]
+        fn CreateProgram(id: u64, vertex: string, fragment: string, result: ref u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetUniformFloat)]
+        fn SetUniformFloat(device: u64, program: u64, name: string, value: f32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetUniformVec4)]
+        fn SetUniformVec4(device: u64, program: u64, name: string, x: f32, y: f32, z: f32, w: f32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::CreateMeshHex)]
+        fn CreateMeshHex(device: u64, hex: string, stride: i32, result: ref u64) -> i32;
+
+        [Native, CppName(WioGraphics::Native::SetAttribute)]
+        fn SetAttribute(device: u64, mesh: u64, location: i32, components: i32, offset: i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::Draw)]
+        fn Draw(device: u64, program: u64, mesh: u64, topology: i32, first: i32, count: i32) -> i32;
+
+        [Native, CppName(WioGraphics::Native::LastMessage)]
+        fn LastMessage() -> string;
+    }
+}

@@ -1,0 +1,192 @@
+use WioGraphics::Types;
+use WioGraphics::Internal::Native;
+use std::result;
+
+realm WioGraphics {
+    fn NativeError(code: i32) -> std::ResultError {
+        return std::MakeResultError(std::ResultDomain::custom, code, code fit i64, Internal::LastMessage());
+    }
+
+    fn Status(code: i32) -> std::UnitResult {
+        if (code != 0) return std::ErrUnit(NativeError(code));
+
+        return std::OkUnit();
+    }
+
+    object Device {
+        private id: u64;
+        private status: i32;
+
+        OnConstruct(provider: u64) {
+            mut handle = 0u64;
+            self.status = Internal::Attach(provider, ref handle);
+            self.id = handle;
+        }
+
+        OnDestruct() {
+            if (self.id != 0u64) {
+                Internal::AbandonDevice(self.id);
+            }
+        }
+
+        public fn GetId() -> u64 {
+            return self.id;
+        }
+
+        public fn GetStatus() -> i32 {
+            return self.status;
+        }
+
+        public fn GetBackend() -> GraphicsBackend {
+            return GraphicsBackend::OpenGL;
+        }
+
+        public fn GetVersion() -> std::Result<Version> {
+            mut major = 0;
+            mut minor = 0;
+            let code = Internal::GetVersion(self.id, ref major, ref minor);
+
+            if (code != 0) return std::Err<Version>(NativeError(code));
+
+            return std::Ok<Version>(Version(major, minor));
+        }
+
+        public fn Close() -> std::UnitResult {
+            return Status(Internal::CloseDevice(self.id));
+        }
+
+        public fn SetViewport(x: i32, y: i32, width: i32, height: i32) -> std::UnitResult {
+            return Status(Internal::SetViewport(self.id, x, y, width, height));
+        }
+
+        public fn Clear(color: view Color, clearDepth: bool = false, clearStencil: bool = false) -> std::UnitResult {
+            mut flags = 1;
+            if (clearDepth) {
+                flags = flags | 2;
+            }
+            if (clearStencil) {
+                flags = flags | 4;
+            }
+            return Status(Internal::Clear(self.id, color.r, color.g, color.b, color.a, flags));
+        }
+
+        public fn SetBlend(enabled: bool) -> std::UnitResult {
+            return Status(Internal::SetBlend(self.id, enabled));
+        }
+
+        public fn SetDepthTest(enabled: bool) -> std::UnitResult {
+            return Status(Internal::SetDepthTest(self.id, enabled));
+        }
+
+        public fn SetScissor(enabled: bool, x: i32 = 0, y: i32 = 0, width: i32 = 0, height: i32 = 0) -> std::UnitResult {
+            return Status(Internal::SetScissor(self.id, enabled, x, y, width, height));
+        }
+
+        public fn Draw(program: ShaderProgram, mesh: Mesh, topology: PrimitiveTopology, first: i32, count: i32) -> std::UnitResult {
+            return Status(Internal::Draw(self.id, program.GetId(), mesh.GetId(), topology.Value(), first, count));
+        }
+    }
+
+    // Program and Mesh retain the device; no duplicate native ownership.
+    object ShaderProgram {
+        private device: Device;
+        private id: u64;
+        private status: i32;
+
+        OnConstruct(device: Device, vertex: string, fragment: string) {
+            self.device = device;
+            mut handle = 0u64;
+            self.status = Internal::CreateProgram(device.GetId(), vertex, fragment, ref handle);
+            self.id = handle;
+        }
+
+        OnDestruct() {
+            if (self.id != 0u64) {
+                Internal::AbandonProgram(self.device.GetId(), self.id);
+            }
+        }
+
+        public fn GetId() -> u64 {
+            return self.id;
+        }
+
+        public fn GetStatus() -> i32 {
+            return self.status;
+        }
+
+        public fn Close() -> std::UnitResult {
+            return Status(Internal::CloseProgram(self.device.GetId(), self.id));
+        }
+
+        public fn SetFloat(name: string, value: f32) -> std::UnitResult {
+            return Status(Internal::SetUniformFloat(self.device.GetId(), self.id, name, value));
+        }
+
+        public fn SetVec4(name: string, x: f32, y: f32, z: f32, w: f32) -> std::UnitResult {
+            return Status(Internal::SetUniformVec4(self.device.GetId(), self.id, name, x, y, z, w));
+        }
+    }
+
+    object Mesh {
+        private device: Device;
+        private id: u64;
+        private status: i32;
+
+        OnConstruct(device: Device, hex: string, strideBytes: i32) {
+            self.device = device;
+            mut handle = 0u64;
+            self.status = Internal::CreateMeshHex(device.GetId(), hex, strideBytes, ref handle);
+            self.id = handle;
+        }
+
+        OnDestruct() {
+            if (self.id != 0u64) {
+                Internal::AbandonMesh(self.device.GetId(), self.id);
+            }
+        }
+
+        public fn GetId() -> u64 {
+            return self.id;
+        }
+
+        public fn GetStatus() -> i32 {
+            return self.status;
+        }
+
+        public fn Close() -> std::UnitResult {
+            return Status(Internal::CloseMesh(self.device.GetId(), self.id));
+        }
+
+        public fn SetFloatAttribute(location: i32, components: i32, offsetBytes: i32) -> std::UnitResult {
+            return Status(Internal::SetAttribute(self.device.GetId(), self.id, location, components, offsetBytes));
+        }
+    }
+
+    // Registration and device lifetimes are independent.
+    fn ReleaseContext(token: u64) {
+        Internal::ReleaseContext(token);
+    }
+
+    // Context must already be current. The caller owns init/shutdown and present.
+    fn Attach(provider: u64) -> std::Result<Device> {
+        let device = Device(provider);
+        if (device.GetStatus() != 0) return std::Err<Device>(NativeError(device.GetStatus()));
+
+        return std::Ok<Device>(device);
+    }
+
+    fn CreateShaderProgram(device: Device, vertex: string, fragment: string) -> std::Result<ShaderProgram> {
+        let program = ShaderProgram(device, vertex, fragment);
+        if (program.GetStatus() != 0) return std::Err<ShaderProgram>(NativeError(program.GetStatus()));
+
+        return std::Ok<ShaderProgram>(program);
+    }
+
+    // Temporary bulk bridge: packed little-endian IEEE float32 encoded as hex.
+    fn CreateMeshHex(device: Device, hex: string, strideBytes: i32) -> std::Result<Mesh> {
+        let mesh = Mesh(device, hex, strideBytes);
+        if (mesh.GetStatus() != 0) return std::Err<Mesh>(NativeError(mesh.GetStatus()));
+
+        return std::Ok<Mesh>(mesh);
+    }
+}
