@@ -2,14 +2,25 @@ schemaVersion = 1
 name = "WioGraphicsWindow"
 template = "wio-module"
 
+[package]
+name = "WioGraphicsWindow"
+version = "0.1.2-dev"
+sourceRoot = "wio"
+entry = "WioGraphicsWindow.wio"
+
+[dependencies.WioGraphics]
+path = "../.."
+version = "0.1.2-dev"
+
+[dependencies.WioWindow]
+path = "../../../wio-window"
+version = "0.4.0-rc.2"
+
 [wio]
 entry = "wio/WioGraphicsWindow.wio"
 target = "static"
-sourceRoots = ["wio", "../../wio", "../../../wio-window/wio"]
-usePaths = ["wio", "../../wio", "../../../wio-window/wio"]
-includeDirs = ["native/include", "../../native/include", "../../../wio-window/native/include"]
-linkDirs = ["../../../wio-window/native/lib"]
-linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+sourceRoots = ["wio"]
+includeDirs = ["native/include"]
 nativeSources = []
 backendArgs = []
 
