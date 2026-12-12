@@ -2,8 +2,15 @@ schemaVersion = 1
 name = "WioGraphics"
 template = "wio-module"
 
+[package]
+name = "WioGraphics"
+version = "0.1.2-dev"
+sourceRoot = "wio/WioGraphics"
+entry = "Facade.wio"
+exports = ["Types", "Device"]
+
 [wio]
-entry = "wio/WioGraphics.wio"
+entry = "wio/WioGraphics/Facade.wio"
 target = "static"
 sourceRoots = ["wio"]
 usePaths = ["wio"]

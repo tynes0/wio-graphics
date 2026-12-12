@@ -1,5 +1,13 @@
 # WioGraphics
 
+Source-package manifests/examples require **Wio 0.20.34 or newer**. Declare a
+local `WioGraphics` dependency instead of copying native/source paths. The core
+package's source root is `wio/WioGraphics`, with `Facade.wio` as its facade;
+`use WioGraphics;` remains the consumer API. The older root-level facade stays
+as a source-layout compatibility shim. The optional `WioGraphicsWindow` package
+declares its own Window/Graphics dependencies; Triangle declares all three APIs
+it directly uses. Native inputs share one producer, not independent registries.
+
 **0.1.2-dev — WioWindow code-style alignment; independent context attachment, not an API freeze.**
 
 OpenGL 3.3 Core or later is the initial graphics backend. Wio Native and VM use the same native bridge. No Window library, GLFW, Application or System is required by the core. Vulkan/DirectX are deferred.

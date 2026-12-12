@@ -5,11 +5,7 @@ template = "wio-native-app"
 [wio]
 entry = "wio/Module.wio"
 target = "exe"
-sourceRoots = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../wio-window/wio"]
-usePaths = ["wio", "../../wio", "../../adapters/WioWindow/wio", "../../../wio-window/wio"]
-includeDirs = ["../../native/include", "../../adapters/WioWindow/native/include", "../../../wio-window/native/include"]
-linkDirs = ["../../../wio-window/native/lib"]
-linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+sourceRoots = ["wio"]
 nativeSources = []
 backendArgs = []
 
@@ -24,3 +20,15 @@ config = "Debug"
 directory = ".wio-build/interop"
 baseName = "WioGraphicsTriangle"
 wioName = "WioGraphicsTriangle"
+
+[dependencies.WioGraphics]
+path = "../.."
+version = "0.1.2-dev"
+
+[dependencies.WioWindow]
+path = "../../../wio-window"
+version = "0.4.0-rc.2"
+
+[dependencies.WioGraphicsWindow]
+path = "../../adapters/WioWindow"
+version = "0.1.2-dev"
